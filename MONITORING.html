@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring Progress Panel</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #5568d3;
+        }
+
+        button.danger {
+            background-color: #f56565;
+        }
+
+        button.danger:hover {
+            background-color: #e53e3e;
+        }
+
+        button.success {
+            background-color: #48bb78;
+        }
+
+        button.success:hover {
+            background-color: #38a169;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background-color: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .progress-bar {
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            height: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background-color: #48bb78;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.warning {
+            background-color: #f6ad55;
+        }
+
+        .progress-fill.danger {
+            background-color: #fc8181;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .status.pending {
+            background-color: #feebc8;
+            color: #7c2d12;
+        }
+
+        .status.proses {
+            background-color: #bee3f8;
+            color: #2c5282;
+        }
+
+        .status.selesai {
+            background-color: #c6f6d5;
+            color: #22543d;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .actions button {
+            padding: 6px 12px;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .edit-btn {
+            background-color: #4299e1;
+        }
+
+        .edit-btn:hover {
+            background-color: #3182ce;
+        }
+
+        .delete-btn {
+            background-color: #ed8936;
+        }
+
+        .delete-btn:hover {
+            background-color: #dd6b20;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background-color: #f0f0f0;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 5px;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .form-buttons button {
+            flex: 1;
+            padding: 10px;
+        }
+
+        .close {
+            float: right;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: red;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            button {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 Monitoring Progress Panel</h1>
+
+    <div class="stats">
+        <div class="stat-box">
+            <div class="stat-label">Total Panel</div>
+            <div class="stat-value" id="totalPanel">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Selesai</div>
+            <div class="stat-value" id="totalSelesai">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Proses</div>
+            <div class="stat-value" id="totalProses">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Rata-rata</div>
+            <div class="stat-value" id="avgProgress">0%</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="openAddModal()">➕ Tambah</button>
+        <button class="success" onclick="startAutoUpdate()">▶️ Simulasi</button>
+        <button class="danger" onclick="stopAutoUpdate()">⏹️ Stop</button>
+        <button onclick="resetAllData()">🔄 Reset</button>
+        <button onclick="exportData()">📥 Export</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Kode Panel</th>
+                <th>Progress</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+    </table>
+</div>
+
+<div id="myModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <div class="modal-header" id="modalTitle">Tambah Panel</div>
+        <form id="formPanel" onsubmit="savePanel(event)">
+            <div class="form-group">
+                <label>No</label>
+                <input type="number" id="inputNo" readonly>
+            </div>
+            <div class="form-group">
+                <label>Kode Panel</label>
+                <input type="text" id="inputKode" placeholder="MCC-01" required>
+            </div>
+            <div class="form-group">
+                <label>Progress (%)</label>
+                <input type="number" id="inputProgress" min="0" max="100" value="0" required>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="inputStatus" required>
+                    <option value="Pending">Pending</option>
+                    <option value="Proses">Proses</option>
+                    <option value="Selesai">Selesai</option>
+                </select>
+            </div>
+            <div class="form-buttons">
+                <button type="submit">Simpan</button>
+                <button type="button" class="danger" onclick="closeModal()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+
+// DATA
+let dataPanel = [
+    {id: 1, no: 1, kode: "MCC-01", progress: 20, status: "Proses"},
+    {id: 2, no: 2, kode: "PCC-02", progress: 50, status: "Proses"},
+    {id: 3, no: 3, kode: "MCC-03", progress: 100, status: "Selesai"}
+];
+
+let autoUpdateInterval = null;
+let isUpdating = false;
+let editingId = null;
+
+// RENDER TABLE
+function tampilkanData() {
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+
+    if (dataPanel.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;color:#999;'>Tidak ada data</td></tr>";
+        updateStats();
+        return;
+    }
+
+    dataPanel.forEach((item) => {
+        let statusClass = item.status.toLowerCase();
+        let progressClass = item.progress < 30 ? "danger" : item.progress < 70 ? "warning" : "";
+        let progressText = item.progress >= 100 ? "✓ 100%" : item.progress + "%";
+
+        let row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${item.no}</td>
+            <td>${item.kode}</td>
+            <td>
+                <div class="progress-bar">
+                    <div class="progress-fill ${progressClass}" style="width: ${item.progress}%">
+                        ${item.progress >= 15 ? progressText : ""}
+                    </div>
+                </div>
+            </td>
+            <td><span class="status ${statusClass}">${item.status}</span></td>
+            <td>
+                <div class="actions">
+                    <button type="button" class="edit-btn" onclick="openEditModal(${item.id})">Edit</button>
+                    <button type="button" class="delete-btn" onclick="deletePanel(${item.id})">Hapus</button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+
+    updateStats();
+}
+
+// UPDATE STATS
+function updateStats() {
+    const total = dataPanel.length;
+    const selesai = dataPanel.filter(p => p.status === "Selesai").length;
+    const proses = dataPanel.filter(p => p.status === "Proses").length;
+    const avgProgress = total > 0 
+        ? Math.round(dataPanel.reduce((sum, p) => sum + p.progress, 0) / total)
+        : 0;
+
+    document.getElementById("totalPanel").textContent = total;
+    document.getElementById("totalSelesai").textContent = selesai;
+    document.getElementById("totalProses").textContent = proses;
+    document.getElementById("avgProgress").textContent = avgProgress + "%";
+}
+
+// MODAL
+function openAddModal() {
+    editingId = null;
+    document.getElementById("modalTitle").textContent = "Tambah Panel";
+    document.getElementById("inputNo").value = dataPanel.length + 1;
+    document.getElementById("inputKode").value = "";
+    document.getElementById("inputProgress").value = "0";
+    document.getElementById("inputStatus").value = "Pending";
+    document.getElementById("myModal").style.display = "block";
+}
+
+function openEditModal(id) {
+    const item = dataPanel.find(p => p.id === id);
+    if (!item) return;
+
+    editingId = id;
+    document.getElementById("modalTitle").textContent = "Edit Panel";
+    document.getElementById("inputNo").value = item.no;
+    document.getElementById("inputKode").value = item.kode;
+    document.getElementById("inputProgress").value = item.progress;
+    document.getElementById("inputStatus").value = item.status;
+    document.getElementById("myModal").style.display = "block";
+}
+
+function closeModal() {
+    document.getElementById("myModal").style.display = "none";
+    editingId = null;
+}
+
+function savePanel(event) {
+    event.preventDefault();
+
+    const kode = document.getElementById("inputKode").value.trim();
+    const progress = parseInt(document.getElementById("inputProgress").value);
+    const status = document.getElementById("inputStatus").value;
+
+    if (!kode) {
+        alert("Kode panel tidak boleh kosong!");
+        return;
+    }
+
+    if (editingId === null) {
+        const newId = Math.max(...dataPanel.map(p => p.id), 0) + 1;
+        dataPanel.push({
+            id: newId,
+            no: dataPanel.length + 1,
+            kode: kode,
+            progress: progress,
+            status: status
+        });
+    } else {
+        const item = dataPanel.find(p => p.id === editingId);
+        if (item) {
+            item.kode = kode;
+            item.progress = progress;
+            item.status = status;
+        }
+    }
+
+    tampilkanData();
+    closeModal();
+}
+
+function deletePanel(id) {
+    if (confirm("Hapus panel ini?")) {
+        dataPanel = dataPanel.filter(p => p.id !== id);
+        dataPanel.forEach((item, index) => {
+            item.no = index + 1;
+        });
+        tampilkanData();
+    }
+}
+
+// SIMULASI
+function startAutoUpdate() {
+    if (isUpdating) {
+        alert("Simulasi sudah berjalan!");
+        return;
+    }
+
+    if (dataPanel.length === 0) {
+        alert("Tidak ada panel. Tambahkan panel terlebih dahulu!");
+        return;
+    }
+
+    isUpdating = true;
+    autoUpdateInterval = setInterval(() => {
+        dataPanel.forEach(item => {
+            if (item.progress < 100 && item.status !== "Selesai") {
+                item.progress += Math.floor(Math.random() * 15) + 5;
+                
+                if (item.progress >= 100) {
+                    item.progress = 100;
+                    item.status = "Selesai";
+                } else if (item.status === "Pending") {
+                    item.status = "Proses";
+                }
+            }
+        });
+        tampilkanData();
+    }, 2000);
+}
+
+function stopAutoUpdate() {
+    if (autoUpdateInterval) {
+        clearInterval(autoUpdateInterval);
+        autoUpdateInterval = null;
+        isUpdating = false;
+    }
+}
+
+function resetAllData() {
+    if (confirm("Reset ke data awal?")) {
+        stopAutoUpdate();
+        dataPanel = [
+            {id: 1, no: 1, kode: "MCC-01", progress: 20, status: "Proses"},
+            {id: 2, no: 2, kode: "PCC-02", progress: 50, status: "Proses"},
+            {id: 3, no: 3, kode: "MCC-03", progress: 100, status: "Selesai"}
+        ];
+        tampilkanData();
+    }
+}
+
+function exportData() {
+    if (dataPanel.length === 0) {
+        alert("Tidak ada data!");
+        return;
+    }
+
+    let csv = "No,Kode Panel,Progress,Status\n";
+    dataPanel.forEach(item => {
+        csv += `${item.no},"${item.kode}",${item.progress}%,"${item.status}"\n`;
+    });
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");  
+    link.href = URL.createObjectURL(blob);
+    link.download = `monitoring-${new Date().getTime()}.csv`;
+    link.click();
+}
+
+// MODAL CLICK
+window.onclick = function(event) {
+    const modal = document.getElementById("myModal");
+    if (event.target === modal) {
+        closeModal();
+    }
+}
+
+// INIT
+document.addEventListener("DOMContentLoaded", function() {
+    tampilkanData();
+});
+
+</script>
+
+</body>
+</html>
